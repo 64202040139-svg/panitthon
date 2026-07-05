@@ -1,0 +1,210 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../../../../lib/supabase";
+import {
+  BookOpen,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  AlertTriangle,
+  Calculator,
+  Laptop,
+  Megaphone,
+  Briefcase,
+} from "lucide-react";
+
+// Helper to map icon name to Lucide Component
+function getIconComponent(iconName) {
+  switch (iconName) {
+    case "Calculator":
+      return <Calculator className="h-5 w-5 text-amber-500" />;
+    case "Megaphone":
+      return <Megaphone className="h-5 w-5 text-amber-500" />;
+    case "Laptop":
+      return <Laptop className="h-5 w-5 text-amber-500" />;
+    case "Briefcase":
+      return <Briefcase className="h-5 w-5 text-amber-500" />;
+    default:
+      return <BookOpen className="h-5 w-5 text-amber-500" />;
+  }
+}
+
+export default function AdminDepartmentsPage() {
+  const [departments, setDepartments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    fetchDepartments();
+  }, []);
+
+  async function fetchDepartments() {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("departments")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      setDepartments(data || []);
+    } catch (err) {
+      console.error("Error fetching departments:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      setDeleting(true);
+      const { error } = await supabase.from("departments").delete().eq("id", id);
+      if (error) throw error;
+      setDepartments(departments.filter((item) => item.id !== id));
+      setDeleteId(null);
+    } catch (err) {
+      console.error("Error deleting department:", err);
+      alert("ไม่สามารถลบข้อมูลแผนกวิชาได้ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const filteredDepts = departments.filter((item) =>
+    item.name.toLowerCase().includes(search.toLowerCase()) ||
+    (item.description && item.description.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
+            <BookOpen className="h-6 w-6 text-amber-500" /> จัดการแผนกวิชา
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            จัดการข้อมูลแผนกวิชาและสาขาวิชาชีพที่เปิดสอนในวิทยาลัย
+          </p>
+        </div>
+        <Link
+          href="/admin/dashboard/departments/new"
+          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-red-950 px-5 py-3 text-sm font-bold shadow transition"
+        >
+          <Plus className="h-4 w-4" /> เพิ่มแผนกวิชาใหม่
+        </Link>
+      </div>
+
+      {/* Search Bar */}
+      <div className="relative group">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within:text-amber-500 transition" />
+        <input
+          type="text"
+          placeholder="ค้นหาชื่อแผนก หรือคำอธิบายแผนกวิชา..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-800 bg-slate-900 text-sm text-white placeholder-slate-600 outline-none focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 transition"
+        />
+      </div>
+
+      {/* Departments Table/List */}
+      <div className="rounded-3xl border border-slate-800 bg-slate-900 overflow-hidden">
+        {loading ? (
+          <div className="py-20 text-center text-slate-500 text-sm">
+            กำลังโหลดข้อมูลแผนกวิชา...
+          </div>
+        ) : filteredDepts.length === 0 ? (
+          <div className="py-20 text-center text-slate-500 text-sm">
+            ไม่พบข้อมูลแผนกวิชา
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-900/50">
+                  <th className="px-6 py-4">ไอคอน</th>
+                  <th className="px-6 py-4">ชื่อแผนกวิชา</th>
+                  <th className="px-6 py-4">คำอธิบายสังเขป</th>
+                  <th className="px-6 py-4 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {filteredDepts.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-800/20 transition text-sm">
+                    <td className="px-6 py-4">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20">
+                        {getIconComponent(item.icon)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 font-semibold text-slate-200">
+                      {item.name}
+                    </td>
+                    <td className="px-6 py-4 text-slate-400 max-w-sm truncate" title={item.description}>
+                      {item.description}
+                    </td>
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/admin/dashboard/departments/${item.id}`}
+                          className="p-2 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-xl transition"
+                          title="แก้ไข"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Link>
+                        <button
+                          onClick={() => setDeleteId(item.id)}
+                          className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-xl transition"
+                          title="ลบ"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white">ยืนยันการลบข้อมูลแผนกวิชา?</h3>
+              <p className="text-sm text-slate-400 mt-1">
+                การดำเนินการนี้จะไม่สามารถย้อนกลับได้ ข้อมูลแผนกวิชาจะถูกลบถาวร
+              </p>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                onClick={() => setDeleteId(null)}
+                disabled={deleting}
+                className="flex-1 rounded-2xl border border-slate-800 bg-transparent py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800 transition disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={() => handleDelete(deleteId)}
+                disabled={deleting}
+                className="flex-1 rounded-2xl bg-red-600 py-3 text-sm font-semibold text-white hover:bg-red-500 transition disabled:opacity-50"
+              >
+                {deleting ? "กำลังลบ..." : "ยืนยันการลบ"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
