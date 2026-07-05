@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, MapPin, Phone, Mail, Clock, ExternalLink, Play } from "lucide-react";
+import { GraduationCap, MapPin, Phone, Mail, Clock } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -19,24 +19,7 @@ export default function Footer() {
             <p className="text-sm text-slate-400 leading-relaxed">
               สถาบันการศึกษาสายอาชีพชั้นนำ มุ่งเน้นการพัฒนานักเรียนนักศึกษาทางด้านบริหารธุรกิจและเทคโนโลยีธุรกิจดิจิทัล ให้มีความรู้คู่คุณธรรม ตรงต่อเวลา รู้หน้าที่ และมีความรับผิดชอบ
             </p>
-            <div className="flex space-x-3 pt-2">
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-slate-800 p-2.5 hover:bg-amber-500 hover:text-slate-900 transition duration-300"
-              >
-                <ExternalLink className="h-5 w-5" />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-slate-800 p-2.5 hover:bg-amber-500 hover:text-slate-900 transition duration-300"
-              >
-                <Play className="h-5 w-5" />
-              </a>
-            </div>
+
           </div>
 
           {/* Quick Links */}

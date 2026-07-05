@@ -4,23 +4,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../../lib/supabase";
 import {
-  Newspaper,
+  FileText,
   Plus,
-  Search,
-  Edit2,
+  Pencil,
   Trash2,
-  ExternalLink,
+  Loader2,
+  AlertCircle,
   Calendar,
   Tag,
-  AlertTriangle,
 } from "lucide-react";
 
 export default function AdminNewsPage() {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [deleteId, setDeleteId] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetchNews();
@@ -38,182 +36,151 @@ export default function AdminNewsPage() {
       setNews(data || []);
     } catch (err) {
       console.error("Error fetching news:", err);
+      setError("ไม่สามารถดึงข้อมูลข่าวสารได้");
     } finally {
       setLoading(false);
     }
   }
 
   async function handleDelete(id) {
+    if (!confirm("ต้องการลบข่าวนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้")) return;
     try {
-      setDeleting(true);
+      setDeletingId(id);
       const { error } = await supabase.from("news").delete().eq("id", id);
       if (error) throw error;
-      setNews(news.filter((item) => item.id !== id));
-      setDeleteId(null);
+      setNews((prev) => prev.filter((n) => n.id !== id));
     } catch (err) {
       console.error("Error deleting news:", err);
-      alert("ไม่สามารถลบข่าวได้ กรุณาลองใหม่อีกครั้ง");
+      setError("ไม่สามารถลบข่าวนี้ได้ กรุณาลองใหม่อีกครั้ง");
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
   }
 
-  const filteredNews = news.filter((item) =>
-    item.title.toLowerCase().includes(search.toLowerCase()) ||
-    item.category.toLowerCase().includes(search.toLowerCase())
-  );
-
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <Newspaper className="h-6 w-6 text-amber-500" /> จัดการข่าวสารประชาสัมพันธ์
+            <FileText className="h-6 w-6 text-amber-500" /> จัดการข่าวประชาสัมพันธ์
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            เพิ่ม แก้ไข และลบข่าวสารประชาสัมพันธ์ของวิทยาลัย
+            เพิ่ม แก้ไข หรือลบข่าวสารที่แสดงบนเว็บไซต์
           </p>
         </div>
         <Link
           href="/admin/dashboard/news/new"
-          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-red-950 px-5 py-3 text-sm font-bold shadow transition"
+          className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-red-950 px-5 py-2.5 text-sm font-bold shadow transition"
         >
           <Plus className="h-4 w-4" /> เพิ่มข่าวใหม่
         </Link>
       </div>
 
-      {/* Search Bar */}
-      <div className="relative group">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within:text-amber-500 transition" />
-        <input
-          type="text"
-          placeholder="ค้นหาหัวข้อข่าว หรือหมวดหมู่..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-800 bg-slate-900 text-sm text-white placeholder-slate-600 outline-none focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 transition"
-        />
-      </div>
-
-      {/* News Table/List */}
-      <div className="rounded-3xl border border-slate-800 bg-slate-900 overflow-hidden">
-        {loading ? (
-          <div className="py-20 text-center text-slate-500 text-sm">
-            กำลังโหลดข้อมูลข่าวสาร...
-          </div>
-        ) : filteredNews.length === 0 ? (
-          <div className="py-20 text-center text-slate-500 text-sm">
-            ไม่พบข้อมูลข่าวสาร
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-900/50">
-                  <th className="px-6 py-4">หัวข้อข่าว</th>
-                  <th className="px-6 py-4">หมวดหมู่</th>
-                  <th className="px-6 py-4">วันที่เขียน</th>
-                  <th className="px-6 py-4 text-right">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800">
-                {filteredNews.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-800/20 transition text-sm">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3 max-w-md">
-                        {item.image_url ? (
-                          <img
-                            src={item.image_url}
-                            alt=""
-                            className="h-10 w-16 object-cover rounded-lg bg-slate-800 shrink-0"
-                          />
-                        ) : (
-                          <div className="h-10 w-16 bg-slate-800 rounded-lg flex items-center justify-center text-slate-600 shrink-0">
-                            <Newspaper className="h-5 w-5" />
-                          </div>
-                        )}
-                        <span className="font-medium text-slate-200 truncate" title={item.title}>
-                          {item.title}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400">
-                        <Tag className="h-3 w-3" /> {item.category}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-slate-400">
-                      <div className="flex items-center gap-1.5 text-xs">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {new Date(item.created_at).toLocaleDateString("th-TH")}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
-                        <Link
-                          href={`/news/${item.id}`}
-                          target="_blank"
-                          className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition"
-                          title="ดูหน้าเว็บจริง"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                        </Link>
-                        <Link
-                          href={`/admin/dashboard/news/${item.id}`}
-                          className="p-2 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded-xl transition"
-                          title="แก้ไข"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </Link>
-                        <button
-                          onClick={() => setDeleteId(item.id)}
-                          className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-xl transition"
-                          title="ลบ"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">ยืนยันการลบข่าวสาร?</h3>
-              <p className="text-sm text-slate-400 mt-1">
-                การดำเนินการนี้จะไม่สามารถย้อนกลับได้ ข้อมูลข่าวสารและไฟล์แนบจะถูกลบถาวร
-              </p>
-            </div>
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                onClick={() => setDeleteId(null)}
-                disabled={deleting}
-                className="flex-1 rounded-2xl border border-slate-800 bg-transparent py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800 transition disabled:opacity-50"
-              >
-                ยกเลิก
-              </button>
-              <button
-                onClick={() => handleDelete(deleteId)}
-                disabled={deleting}
-                className="flex-1 rounded-2xl bg-red-600 py-3 text-sm font-semibold text-white hover:bg-red-500 transition disabled:opacity-50"
-              >
-                {deleting ? "กำลังลบ..." : "ยืนยันการลบ"}
-              </button>
-            </div>
-          </div>
+      {/* Error */}
+      {error && (
+        <div className="flex items-center gap-2.5 rounded-2xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-300">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {error}
         </div>
       )}
+
+      {/* Table */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-400">
+            <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+            <span className="text-sm">กำลังโหลดข้อมูล...</span>
+          </div>
+        ) : news.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-500">
+            <FileText className="h-10 w-10 opacity-30" />
+            <p className="text-sm">ยังไม่มีข่าวประชาสัมพันธ์ในระบบ</p>
+            <Link
+              href="/admin/dashboard/news/new"
+              className="mt-2 inline-flex items-center gap-1.5 text-amber-500 hover:text-amber-400 text-sm font-semibold transition"
+            >
+              <Plus className="h-4 w-4" /> เพิ่มข่าวแรก
+            </Link>
+          </div>
+        ) : (
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-slate-800 text-xs text-slate-500 uppercase tracking-wider">
+                <th className="px-6 py-4 font-semibold">หัวข้อข่าว</th>
+                <th className="px-6 py-4 font-semibold hidden md:table-cell">หมวดหมู่</th>
+                <th className="px-6 py-4 font-semibold hidden lg:table-cell">วันที่เพิ่ม</th>
+                <th className="px-6 py-4 font-semibold text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {news.map((article) => (
+                <tr
+                  key={article.id}
+                  className="hover:bg-slate-800/50 transition group"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-start gap-3">
+                      {article.image_url ? (
+                        <img
+                          src={article.image_url}
+                          alt=""
+                          className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-700"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                          <FileText className="h-5 w-5 text-slate-600" />
+                        </div>
+                      )}
+                      <p className="font-medium text-white leading-snug line-clamp-2 group-hover:text-amber-400 transition">
+                        {article.title}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 hidden md:table-cell">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-700/20 px-3 py-1 text-xs font-semibold text-red-300">
+                      <Tag className="h-3 w-3" />
+                      {article.category}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 hidden lg:table-cell text-slate-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {new Date(article.created_at).toLocaleDateString("th-TH", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <Link
+                        href={`/admin/dashboard/news/${article.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-2 text-xs font-medium transition"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> แก้ไข
+                      </Link>
+                      <button
+                        onClick={() => handleDelete(article.id)}
+                        disabled={deletingId === article.id}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-800/50 bg-red-900/20 hover:bg-red-900/40 text-red-400 hover:text-red-300 px-3 py-2 text-xs font-medium transition disabled:opacity-50"
+                      >
+                        {deletingId === article.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                        ลบ
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }

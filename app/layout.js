@@ -1,7 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +13,7 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "วิทยาลัยพณิชยการธนบุรี",
-  description: "เว็บไซต์อย่างเป็นทางการของวิทยาลัยพณิชยการธนบุรี",
+  description: "วิทยาลัยพณิชยการธนบุรี สถาบันการศึกษาสายอาชีพชั้นนำด้านบริหารธุรกิจและเทคโนโลยีธุรกิจดิจิทัล",
 };
 
 export default function RootLayout({ children }) {
@@ -24,11 +22,7 @@ export default function RootLayout({ children }) {
       lang="th"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-800">
-        <Navbar />
-        <main className="flex-grow">{children}</main>
-        <Footer />
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

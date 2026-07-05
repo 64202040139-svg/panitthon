@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { supabase } from "../lib/supabase";
-import { 
-  Calculator, 
-  Laptop, 
-  Megaphone, 
-  Briefcase, 
-  GraduationCap, 
-  BookOpen, 
-  Users, 
-  Phone, 
-  ArrowRight, 
+import { supabase } from "../../lib/supabase";
+import {
+  Calculator,
+  Laptop,
+  Megaphone,
+  Briefcase,
+  GraduationCap,
+  BookOpen,
+  Users,
+  Phone,
+  ArrowRight,
   ExternalLink,
   Calendar,
   FileText,
@@ -44,7 +44,7 @@ export default async function HomePage() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(3);
-    
+
     if (!error && data) {
       newsArticles = data;
     }
@@ -59,7 +59,7 @@ export default async function HomePage() {
       .from("departments")
       .select("*")
       .order("id", { ascending: true });
-    
+
     if (!error && data) {
       departments = data;
     }
@@ -82,28 +82,28 @@ export default async function HomePage() {
   const finalNews = newsArticles.length > 0 ? newsArticles : fallbackNews;
 
   const systemShortcuts = [
-    { 
-      title: "ระบบลงทะเบียนเรียน (RMS)", 
+    {
+      title: "ระบบลงทะเบียนเรียน (RMS)",
       subtitle: "ตรวจสอบตารางเรียน ผลการเรียน และลงทะเบียน",
-      url: "#", 
+      url: "#",
       icon: "Grade"
     },
-    { 
-      title: "ระบบเช็คชื่อกิจกรรม", 
+    {
+      title: "ระบบเช็คชื่อกิจกรรม",
       subtitle: "ติดตามประวัติการเข้าร่วมกิจกรรมและชั่วโมงโฮมรูม",
-      url: "#", 
+      url: "#",
       icon: "Check"
     },
-    { 
-      title: "ระบบรับสมัครออนไลน์", 
+    {
+      title: "ระบบรับสมัครออนไลน์",
       subtitle: "เข้าสู่ระบบรับสมัครนักศึกษาใหม่ ปวช. / ปวส.",
-      url: "#", 
+      url: "#",
       icon: "Enroll"
     },
-    { 
-      title: "ห้องสมุดอิเล็กทรอนิกส์", 
+    {
+      title: "ห้องสมุดอิเล็กทรอนิกส์",
       subtitle: "ค้นหาหนังสือและเข้าถึงฐานข้อมูลวิชาการดิจิทัล",
-      url: "#", 
+      url: "#",
       icon: "Library"
     },
   ];
@@ -129,7 +129,7 @@ export default async function HomePage() {
               <p className="max-w-2xl text-lg text-orange-100 sm:text-xl font-light leading-relaxed">
                 สถาบันอาชีวศึกษาชั้นเลิศด้านบริหารธุรกิจและเทคโนโลยี มุ่งเน้นสร้างผู้ประกอบการรุ่นใหม่ที่มีทักษะการทำงานในยุคดิจิทัล ควบคู่ไปกับความรับผิดชอบต่อสังคม
               </p>
-              
+
               <div className="flex flex-wrap gap-4 pt-2">
                 <Link
                   href="/news"
@@ -168,8 +168,8 @@ export default async function HomePage() {
               <div className="w-full max-w-md rounded-[2.5rem] border border-white/15 bg-white/10 p-8 shadow-2xl backdrop-blur-md relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl" />
                 <h3 className="text-2xl font-bold text-amber-300">ปรัชญาวิทยาลัย</h3>
-                <p className="text-amber-100/80 text-sm mt-1 italic">"ความรู้คู่ความดี ตรงต่อเวลา รู้หน้าที่ มีความรับผิดชอบ"</p>
-                
+                <p className="text-amber-100/80 text-sm mt-1 italic">“ความรู้คู่ความดี ตรงต่อเวลา รู้หน้าที่ มีความรับผิดชอบ”</p>
+
                 <div className="mt-8 space-y-4">
                   <div className="flex gap-4 items-start">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-red-950 font-bold shrink-0 text-sm mt-0.5">1</div>
@@ -204,7 +204,7 @@ export default async function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12 gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-red-700 block mb-1">
-              NEWS &amp; ACTIVITIES
+              NEWS & ACTIVITIES
             </span>
             <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
               ข่าวเด่นและกิจกรรมล่าสุด
